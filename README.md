@@ -10,15 +10,16 @@ significant (an association, not a premium). The
 naive forecast (MAE 0.72 pp) beat three alternatives for vacancy rates 1–4 quarters ahead.
 A role–skill graph lists, for each role, the roles that need the fewest additional skills; its
 first choice is on the same published career track for 84.4% of roles, less often than plain
-Jaccard similarity (90.5%). In a second test, finding hidden requirements, Jaccard does about
-as well as the best graph model (90.0% against 90.4% of held-out requirements in the top 10;
-87.5% against 87.8% when roles with identical skill lists are counted once), and both beat a
-random walk and SVD.
-**Limits:** no job postings; demand is industry-level through a hand-made crosswalk; the second
-test set was labelled by an AI assistant with no human review; CI cannot reach SingStat, so the
-matcher and pay numbers are recomputed locally only ([details](#reproduce)); the pay numbers
-use the June 2024 wage file, which its publisher has since replaced ([effect](#limits)); the graph
-describes what the framework says roles require, not how people actually move between jobs.
+Jaccard similarity (90.5%). In a separate check, finding requirements hidden from the graph,
+Jaccard does about as well as the best graph model (90.0% against 90.4% of held-out requirements
+in the top 10; 87.5% against 87.8% when roles with identical skill lists are counted once), and
+both beat a random walk and SVD.
+**Limits:** no job postings; demand is industry-level through a hand-made crosswalk; the
+matcher's second test set (96 roles) was labelled by an AI assistant with no human review; CI
+cannot reach SingStat, so the matcher and pay numbers are recomputed locally only
+([details](#reproduce)); the pay numbers use the June 2024 wage file, which its publisher has
+since replaced ([effect](#limits)); the graph describes what the framework says roles require,
+not how people actually move between jobs.
 
 It is a personal portfolio project. It is not affiliated with SSG/SWDA, MOM or SingStat, and
 nothing here uses the National Jobs-Skills Intelligence engine or any non-public data.
@@ -35,11 +36,11 @@ nothing here uses the National Jobs-Skills Intelligence engine or any non-public
 | Most emerging-skill-intensive sector | Infocomm Technology: 36.1% of its requirements are SSG emerging skills, and its MOM industry had a PME vacancy rate of 5.7% in 2025, the highest of the mapped industries |
 | Emerging skills and pay | +10 pp emerging-skill share goes with +6.3% (95% CI 2.3 to 10.4) occupation median wage before controls, +3.4% (0.5 to 6.3) with sector and seniority controls, and +1.7% (-0.6 to 4.0) within SSOC sub-major groups, which is not significant. Sample: 1,072 roles in 260 occupations, June 2024 wages |
 | Forecasting vacancy rates | 1–4 quarters ahead, 21 industries: naive forecast MAE 0.72 pp, beating damped Holt 0.83 pp, mean of the last four quarters 0.88 pp and seasonal naive 0.95 pp |
-| Role–skill graph | 1,948 roles and 2,056 skills joined by 43,454 edges. 1,925 of 1,948 roles have at least one reachable role (the role already holds at least half of the target's skills); for 1,134 of them the closest role needs no additional skill, but 576 of those pairs have identical skill lists and 244 need a higher level in a shared skill. 58 closest roles are in another sector. 900 of the closest roles are more junior and 463 more senior |
+| Role–skill graph | 1,948 roles and 2,056 skills joined by 43,454 edges. 1,925 of 1,948 roles have at least one reachable role (the role already holds at least half of the target's skills); for 1,134 of them the closest role needs no additional skill, but 576 of those pairs have identical skill lists and 244, partly the same pairs, need a higher level in a shared skill. 58 closest roles are in another sector. 900 of the closest roles are more junior and 463 more senior |
 | Skill communities vs sectors | Louvain on the graph finds 19 communities against 39 sectors (adjusted mutual information 0.86; 19–22 communities over 10 seeds). 29 of 39 sectors stay at least 90% inside one community, and 10 communities mix three or more sectors |
 | Predicting held-out requirements | 4,345 held-out edges, share ranked in the role's top 10: Jaccard nearest roles 90.0% (baseline), IDF-weighted projection 90.4%, three-step random walk 80.9%, truncated SVD 69.7%, sector popularity 55.1%, global popularity 15.2%. Best model minus best baseline: +0.4 pp (95% CI -0.2 to 1.0), no clear difference on this split; +0.46 pp (0.21 to 0.70) over all 5 splits |
 | The same test without duplicate roles | 576 of 1,948 roles have exactly the same skills as another role, which makes a hidden requirement easy to find. With one role kept per skill list (1,583 roles): Jaccard 87.5%, IDF-weighted projection 87.8%, random walk 77.6%, SVD 67.9%; best model minus best baseline over all 5 splits +0.25 pp (-0.03 to 0.52) |
-| Graph vs published career tracks | the closest role is on the same track for 84.4% of roles by fewest additional skills, 90.5% by plain Jaccard and 91.7% by IDF-weighted Jaccard, against 22.6% for a random role in the same sector |
+| Graph vs published career tracks | the closest role is on the same track for 84.4% of roles by fewest additional skills, 90.5% by plain Jaccard and 91.7% by IDF-weighted Jaccard, against 22.6% for a random role in the same sector (1,917 roles that share a track with another role) |
 | Experiment design | [how to A/B test a skills recommendation](docs/experiment_design.md): 6,745 users per arm to detect a rise in enrolment from 4% to 5% (assumed rates, not measured ones) |
 | Test suite | 76 tests (68 unit tests on hand-computed inputs, 8 on the real data). Mutation check: 43/43 mutants killed, and a behaviour-preserving control mutant survives |
 

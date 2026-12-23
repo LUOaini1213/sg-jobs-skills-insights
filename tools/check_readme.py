@@ -92,6 +92,8 @@ def first_screen_claims(m: dict) -> list[tuple[str, str]]:
         ("first_top5", f"top-5 {pct(o['hybrid']['top5_5digit'])}"),
         ("first_wage_raw", f"+{w['raw']['pct_wage_per_10pp']:.1f}% per 10 pp"),
         ("first_wage_within", f"+{w['within_submajor']['pct_wage_per_10pp']:.1f}% within SSOC sub-major groups"),
+        ("first_labels", f"matcher's second test set ({m['mapping']['reference_claude']['n']} roles) was labelled by an AI assistant "
+                         "with no human review"),
         ("first_fc", f"naive forecast (MAE {m['forecast']['mae_pp']['naive']:.2f} pp)"),
     ]
 
@@ -151,7 +153,7 @@ def graph_claims(gm: dict, pw: dict) -> list[tuple[str, str]]:
         ("g_reach", f"{t['roles_with_a_reachable_role']:,} of {g['roles']:,} roles have at least one reachable role"),
         ("g_zero", f"for {t['top1_zero_additional_skills']:,} of them the closest role needs no additional skill, but "
                    f"{g['roles_with_an_identical_skill_set']} of those pairs have identical skill lists and "
-                   f"{t['top1_zero_additional_but_a_higher_level']} need a higher level in a shared skill"),
+                   f"{t['top1_zero_additional_but_a_higher_level']}, partly the same pairs, need a higher level in a shared skill"),
         ("g_cross", f"{t['top1_cross_sector']} closest roles are in another sector"),
         ("g_direction", f"{t['top1_direction']['down']} of the closest roles are more junior and {t['top1_direction']['up']} more senior"),
         ("g_comm", f"{c['communities']} communities against {c['sectors']} sectors (adjusted mutual information "
@@ -185,7 +187,8 @@ def graph_claims(gm: dict, pw: dict) -> list[tuple[str, str]]:
                        f"{share(off['hits_at_10']['idf_projection_knn'], off['n'])}"),
         ("g_track", f"same track for {tm['fewest_additional_skills']} of roles by fewest additional skills, "
                     f"{tm['jaccard']} by plain Jaccard and {tm['idf_weighted_jaccard']} by IDF-weighted Jaccard, "
-                    f"against {tm['random_role_same_sector']} for a random role in the same sector"),
+                    f"against {tm['random_role_same_sector']} for a random role in the same sector "
+                    f"({nt:,} roles that share a track with another role)"),
         ("g_power", f"{pw['n_per_arm']:,} users per arm"),
     ]
 
