@@ -55,6 +55,14 @@ def test_build_keeps_the_highest_level_of_a_repeated_requirement():
     assert g.B.tolist() == [[1]] and g.level[0, 0] == 5
 
 
+def test_roles_with_identical_skill_sets_are_counted_once():
+    B = np.array([[1, 1, 0], [0, 1, 1], [1, 1, 0], [1, 0, 0], [0, 1, 1]])     # rows 0 = 2 and 1 = 4; row 3 is alone
+    grp = graph.skill_set_groups(B)
+    assert grp[0] == grp[2] and grp[1] == grp[4] and len(set(grp.tolist())) == 3
+    assert graph.distinct_roles(B).tolist() == [0, 1, 3]                      # 0 and 1 have the same count, not the same skills
+    assert graph.distinct_roles(_g().B).tolist() == [0, 1, 2, 3, 4]
+
+
 def test_shared_and_gap_are_hand_computed_and_gap_is_directional():
     B = _g().B
     assert graph.shared(B).tolist() == [[3, 3, 1, 0, 0], [3, 4, 1, 1, 1], [1, 1, 1, 0, 0], [0, 1, 0, 2, 2], [0, 1, 0, 2, 3]]
@@ -260,6 +268,32 @@ def test_link_prediction_protocol_on_a_block_graph():
     assert all(mm["param"] in grid[k] for k, mm in m.items())
 
 
+def test_pooled_difference_uses_every_split():
+    g = _block_graph()
+    grid = {"popularity": [None], "sector_popularity": [None], "jaccard_knn": [2], "idf_projection_knn": [2]}
+    res = graph_eval.link_prediction(g, n_splits=3, seed=5, grid=grid)
+    m = res["methods"]
+    by_split = m[res["best_model"]]["hits_at_10_mean_all_splits"] - m[res["best_baseline"]]["hits_at_10_mean_all_splits"]
+    assert res["model_minus_baseline_all_splits"] == pytest.approx(by_split, abs=1.1e-4)   # equal test sizes per split
+    assert res["model_minus_baseline_all_splits"] != res["model_minus_baseline_hits_at_10"]
+    lo, hi = res["model_minus_baseline_all_splits_ci95"]
+    assert lo <= res["model_minus_baseline_all_splits"] <= hi
+
+
+def test_distinct_run_drops_copies_of_a_role():
+    g = _block_graph()
+    twice = graph.Bipartite(pd.concat([g.roles, g.roles.assign(job_role=g.roles["job_role"] + " copy")], ignore_index=True),
+                            g.skills, np.vstack([g.B, g.B]), np.vstack([g.level, g.level]))
+    grid = {"sector_popularity": [None], "jaccard_knn": [1], "idf_projection_knn": [1]}
+    one = graph_eval.link_prediction(g, n_splits=2, seed=5, grid=grid)
+    res = graph_eval.link_prediction_distinct(twice, n_splits=2, seed=5, grid=grid)
+    assert res["roles"] == len(g.B) and res["held_out_edges"] == one["held_out_edges"]
+    assert res["hits_at_10"] == {k: v["hits_at_10"] for k, v in one["methods"].items()}
+    # with the copies left in, the hidden skill can be read off the copy
+    easy = graph_eval.link_prediction(twice, n_splits=2, seed=5, grid=grid)
+    assert easy["methods"]["jaccard_knn"]["hits_at_10"] > res["hits_at_10"]["jaccard_knn"] + 0.1
+
+
 def test_tuning_never_sees_the_test_edges():
     g = _block_graph()
     train, val, test = graph_eval.split_edges(g.B, (0.1, 0.1), 5)
@@ -300,11 +334,20 @@ def test_track_agreement_hand_computed():
     assert m["random_role"]["top1_same_track"] == 0.3                  # (1 + 2 + 1 + 1 + 1) / 4 / 5
 
 
+def test_min_held_sensitivity_hand_computed():
+    rows = graph_eval.min_held_sensitivity(_g(), TRACKS, (0.25, 0.5, 1.0))
+    # 25%: r3 holds 1/3 of r1 and 1/4 of r2, so its closest role is r1 (other track); r4 -> r5, the rest as at 50%
+    assert [r["roles_with_a_reachable_role"] for r in rows] == [5, 4, 3]
+    assert [r["top1_same_track"] for r in rows] == [0.6, 0.6, 0.4]     # 100%: only r1 -> r3, r2 -> r1, r5 -> r4 remain
+    assert [r["top1_cross_sector"] for r in rows] == [0, 0, 0]
+
+
 def test_transition_summary_counts():
     g = _g()
     s = graph_eval.transition_summary(graph.transitions(g, 2, TRACKS), 5)
     assert s["roles_with_a_reachable_role"] == 4 and s["roles_without"] == 1
     assert s["top1_zero_additional_skills"] == 3 and s["top1_same_sector_share"] == 1.0   # r1, r2, r5; r4 needs u
+    assert s["top1_zero_additional_but_a_higher_level"] == 0
     assert s["top1_direction"] == {"down": 2, "lateral": 2} and s["listed_transitions"] == 6
 
 

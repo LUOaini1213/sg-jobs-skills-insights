@@ -43,7 +43,7 @@ DATAGOVSG = {
     "d_889d11a2b0a53b235abb64e3f4e0a47b": "Number of Job Vacancy by Industry and Occupation - Annual",
     "d_ddcb2546c798f94ba6b4a6508ab42632": "Job Vacancy Rate by Industry and Occupation - Annual",
     "d_74803e94c5299493f76d71c8994c50c1": "Job Vacancy Rate by Industry and Occupation - Quarterly",
-    "d_9917e751f7498502f70052a940a3f312": "Resident Occupational Wages, June 2024",
+    "d_9917e751f7498502f70052a940a3f312": "Resident Occupational Wages (latest June; MOM replaces the file each year)",
 }
 
 
@@ -53,6 +53,14 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def is_recorded(path: Path) -> bool:
+    """True when the file is present and is the release whose hash is in data/sources.json."""
+    if not path.exists():
+        return False
+    files = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]
+    return files.get(path.name, {}).get("sha256") == sha256(path)
 
 
 def _get(url: str, **kw):

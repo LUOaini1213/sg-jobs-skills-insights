@@ -113,6 +113,6 @@ The correlation is an assumption; a pilot or historical enrolment data would giv
 * It measures enrolment, not learning, job moves or wages. Those need linked data over years.
 * It tests the whole recommendation feature. Which model produces the recommendations is a
   separate comparison (for instance graph-based against popularity-based lists, as a third
-  arm). The offline result in this repository, where a simple Jaccard baseline matches the
-  best graph model on held-out requirements, suggests that such an arm is worth including.
+  arm). The offline result in this repository, where a simple Jaccard baseline comes
+  within half a percentage point of the best graph model on held-out requirements, suggests that such an arm is worth including.
 * Logged-in users are not all users. The result generalises to people who would log in.

@@ -8,13 +8,16 @@ roles SingStat has coded (top-5 69.3%). Occupation pay goes with emerging-skill 
 (+6.3% per 10 pp before controls), but only +1.7% within SSOC sub-major groups, which is not
 significant (an association, not a premium). The
 naive forecast (MAE 0.72 pp) beat three alternatives for vacancy rates 1–4 quarters ahead.
-A role–skill graph lists, for each role, the roles that need the fewest additional skills; on
-held-out requirements a plain Jaccard baseline does about as well as the best graph model
-(90.0% against 90.4% of held-out requirements in the top 10), and both beat a random walk
-and SVD.
+A role–skill graph lists, for each role, the roles that need the fewest additional skills; its
+first choice is on the same published career track for 84.4% of roles, less often than plain
+Jaccard similarity (90.5%). In a second test, finding hidden requirements, Jaccard does about
+as well as the best graph model (90.0% against 90.4% of held-out requirements in the top 10;
+87.5% against 87.8% when roles with identical skill lists are counted once), and both beat a
+random walk and SVD.
 **Limits:** no job postings; demand is industry-level through a hand-made crosswalk; the second
 test set was labelled by an AI assistant with no human review; CI cannot reach SingStat, so the
-matcher and pay numbers are recomputed locally only ([details](#reproduce)); the graph
+matcher and pay numbers are recomputed locally only ([details](#reproduce)); the pay numbers
+use the June 2024 wage file, which its publisher has since replaced ([effect](#limits)); the graph
 describes what the framework says roles require, not how people actually move between jobs.
 
 It is a personal portfolio project. It is not affiliated with SSG/SWDA, MOM or SingStat, and
@@ -27,17 +30,18 @@ nothing here uses the National Jobs-Skills Intelligence engine or any non-public
 | Skills Framework coverage | 1,977 job roles in 39 sectors; 43,454 role-skill requirements; 195 skills flagged as emerging by SSG, making up 19.2% of all requirements |
 | Role → SSOC matcher (main test) | on the 1,248 roles that SingStat has coded: top-1 accuracy 45.0% (95% CI 42.1%–47.7%), top-5 accuracy 69.3%, major group right 70.5% of the time |
 | Matcher components | TF-IDF alone 39.9%, embeddings alone 40.4%, majority-class baseline 4.6% (top-1, 5-digit) |
-| Matcher (second, smaller test) | on 96 roles labelled by Claude: 53 of 96 (55.2%) top-1 |
+| Matcher (second, smaller test) | on 96 roles labelled by Claude, an AI assistant, with no human review: 53 of 96 (55.2%) top-1 |
 | How hard is the coding? | where both exist, the Claude labels agreed with SingStat on 40 of 58 roles |
 | Most emerging-skill-intensive sector | Infocomm Technology: 36.1% of its requirements are SSG emerging skills, and its MOM industry had a PME vacancy rate of 5.7% in 2025, the highest of the mapped industries |
-| Emerging skills and pay | +10 pp emerging-skill share goes with +6.3% (95% CI 2.3 to 10.4) occupation median wage before controls, +3.4% (0.5 to 6.3) with sector and seniority controls, and +1.7% (-0.6 to 4.0) within SSOC sub-major groups, which is not significant. Sample: 1,072 roles in 260 occupations |
+| Emerging skills and pay | +10 pp emerging-skill share goes with +6.3% (95% CI 2.3 to 10.4) occupation median wage before controls, +3.4% (0.5 to 6.3) with sector and seniority controls, and +1.7% (-0.6 to 4.0) within SSOC sub-major groups, which is not significant. Sample: 1,072 roles in 260 occupations, June 2024 wages |
 | Forecasting vacancy rates | 1–4 quarters ahead, 21 industries: naive forecast MAE 0.72 pp, beating damped Holt 0.83 pp, mean of the last four quarters 0.88 pp and seasonal naive 0.95 pp |
-| Role–skill graph | 1,948 roles and 2,056 skills joined by 43,454 edges. 1,925 of 1,948 roles have at least one reachable role (the role already holds at least half of the target's skills); for 1,134 of them the closest role needs no additional skill, and 58 closest roles are in another sector. 900 of the closest roles are more junior and 463 more senior |
+| Role–skill graph | 1,948 roles and 2,056 skills joined by 43,454 edges. 1,925 of 1,948 roles have at least one reachable role (the role already holds at least half of the target's skills); for 1,134 of them the closest role needs no additional skill, but 576 of those pairs have identical skill lists and 244 need a higher level in a shared skill. 58 closest roles are in another sector. 900 of the closest roles are more junior and 463 more senior |
 | Skill communities vs sectors | Louvain on the graph finds 19 communities against 39 sectors (adjusted mutual information 0.86; 19–22 communities over 10 seeds). 29 of 39 sectors stay at least 90% inside one community, and 10 communities mix three or more sectors |
-| Predicting held-out requirements | 4,345 held-out edges, share ranked in the role's top 10: Jaccard nearest roles 90.0% (baseline), IDF-weighted projection 90.4%, three-step random walk 80.9%, truncated SVD 69.7%, sector popularity 55.1%, global popularity 15.2%. Best model minus best baseline: +0.4 pp (95% CI -0.2 to 1.0), no clear difference |
-| Graph vs published career tracks | the closest role is on the same track for 84.4% of roles by fewest additional skills, 90.5% by plain Jaccard and 91.6% by IDF-weighted Jaccard, against 22.6% for a random role in the same sector |
+| Predicting held-out requirements | 4,345 held-out edges, share ranked in the role's top 10: Jaccard nearest roles 90.0% (baseline), IDF-weighted projection 90.4%, three-step random walk 80.9%, truncated SVD 69.7%, sector popularity 55.1%, global popularity 15.2%. Best model minus best baseline: +0.4 pp (95% CI -0.2 to 1.0), no clear difference on this split; +0.46 pp (0.21 to 0.70) over all 5 splits |
+| The same test without duplicate roles | 576 of 1,948 roles have exactly the same skills as another role, which makes a hidden requirement easy to find. With one role kept per skill list (1,583 roles): Jaccard 87.5%, IDF-weighted projection 87.8%, random walk 77.6%, SVD 67.9%; best model minus best baseline over all 5 splits +0.25 pp (-0.03 to 0.52) |
+| Graph vs published career tracks | the closest role is on the same track for 84.4% of roles by fewest additional skills, 90.5% by plain Jaccard and 91.7% by IDF-weighted Jaccard, against 22.6% for a random role in the same sector |
 | Experiment design | [how to A/B test a skills recommendation](docs/experiment_design.md): 6,745 users per arm to detect a rise in enrolment from 4% to 5% (assumed rates, not measured ones) |
-| Test suite | 69 tests (61 unit tests on hand-computed inputs, 8 on the real data). Mutation check: 39/39 mutants killed, and a behaviour-preserving control mutant survives |
+| Test suite | 76 tests (68 unit tests on hand-computed inputs, 8 on the real data). Mutation check: 43/43 mutants killed, and a behaviour-preserving control mutant survives |
 
 `tools/check_readme.py`, which runs in CI, checks the result numbers in the summary above,
 this table, the method notes, the brief's key points and the experiment-design note against
@@ -51,7 +55,7 @@ also recomputes from the public sources is listed under [Reproduce](#reproduce).
 |---|---|---|
 | Skills Framework Dataset (Q3 2026), Unique Skills List (Sep 2026), TSC-to-Unique-Skills Mapping File (Jun 2026). [Jobs-Skills Portal](https://jobsandskills.skillsfuture.gov.sg/frameworks/skills-frameworks) → "Download the Latest Skills Framework Dataset" | SkillsFuture Singapore / SWDA | job roles, descriptions, TSC/CCS requirements, SSG **Emerging** and **CASL** flags |
 | SSOC 2020 Detailed Definitions and Alphabetical Index ([SingStat SSOC page](https://www.singstat.gov.sg/standard-classifications/national-classifications/singapore-standard-occupational-classification-ssoc)) | Department of Statistics | 997 five-digit occupations; SingStat's own Skills Framework role → SSOC codes (used **only** as the test reference) |
-| Number of Job Vacancy by Industry and Occupation, Annual (`d_889d11a2…`); Job Vacancy Rate by Industry and Occupation, Annual (`d_ddcb2546…`) and Quarterly (`d_74803e94…`); Resident Occupational Wages, June 2024 (`d_9917e751…`), all on [data.gov.sg](https://data.gov.sg) | Ministry of Manpower (MRSD) | vacancies, vacancy rates, median wages |
+| Number of Job Vacancy by Industry and Occupation, Annual (`d_889d11a2…`); Job Vacancy Rate by Industry and Occupation, Annual (`d_ddcb2546…`) and Quarterly (`d_74803e94…`); Resident Occupational Wages, June 2024 (`d_9917e751…`; this link now serves June 2025, see [Limits](#limits)), all on [data.gov.sg](https://data.gov.sg) | Ministry of Manpower (MRSD) | vacancies, vacancy rates, median wages |
 
 `python -m jsi.fetch` downloads everything into `data/raw/`, which is git-ignored. SHA-256
 hashes and URLs are in [`data/sources.json`](data/sources.json) (accessed 2026-10-14).
@@ -128,10 +132,11 @@ statistics as the demand signal instead. The brief lists what postings would add
    * *Held-out requirements.* 10% of edges are hidden, and each method ranks every skill the
      role does not have in the remaining graph. Each method's parameter, where it has one,
      is chosen on a separate 10% validation split and never on the test edges. The protocol
-     is repeated on 5 random splits; the first split carries the intervals, which resample
-     roles, not edges. The best model (IDF-weighted projection) scored higher than the best
+     is repeated on 5 random splits; the first split carries the per-method intervals, which
+     resample roles, not edges. The best model (IDF-weighted projection) scored higher than the best
      baseline (Jaccard nearest roles) in 5 of 5 splits, but the gap is small and its 95%
-     interval on the first split includes zero. The random walk and SVD are clearly worse
+     interval on the first split includes zero. Over all splits together the interval excludes
+     zero; without duplicate roles it does not. The random walk and SVD are clearly worse
      than the Jaccard baseline. The simple method is the one to use.
    * *Published career tracks.* The dataset gives every role a sector and a track, which is
      the career ladder SSG drew it on. It has no pathway edges, so the check is only whether
@@ -163,11 +168,19 @@ statistics as the demand signal instead. The brief lists what postings would add
   the same sector framework and share much of their skill lists (the point on held-out edges
   below puts a number on this).
 * The "half of the target's skills" rule for a reachable role is a choice. Without it, roles
-  with three or four requirements appear closest to everything.
+  with three or four requirements appear closest to everything. With 40%, 50% and 60% in place
+  of half, the closest role is on the same track for 84.0%, 84.4% and 85.4% of roles, but it is
+  in another sector for 77, 58 and 9 roles: the cross-sector suggestions depend on this choice.
 * Hiding random edges is an easy test, because roles on one track share most of their
-  skills. For 197 held-out edges (4.5%) no other role on the same track requires the skill;
-  there the Jaccard baseline puts 44.7% of them in its top 10 and the IDF-weighted projection
-  43.6%.
+  skills. For 197 held-out edges (4.5%) no other role on the same track has the skill in the
+  remaining graph; there the Jaccard baseline puts 44.7% of them in its top 10 and the
+  IDF-weighted projection 43.7%.
+* The pay numbers rest on the June 2024 wage file. The same data.gov.sg link now serves June
+  2025 wages (last updated 2026-11-18), so a fresh download no longer gives them. On the 2025 file
+  ([output](outputs/wages_june2025_release.json)) the gap is +5.9% (0.9 to 11.1) before
+  controls, +0.1% (-4.0 to 4.4) with controls and -0.3% (-3.2 to 2.7) within sub-major groups.
+  Only 386 of its 523 titles match an SSOC 2020 title, so the sample falls to 767 roles in 192
+  occupations. The with-controls result above is therefore not robust.
 * Louvain depends on the random seed (the range over 10 seeds is in the table), and a
   community is a statistical grouping, not a proposed sector.
 * The sample sizes in the experiment note rest on assumed enrolment rates.
@@ -182,8 +195,9 @@ pip install -r requirements-ci.txt  # pinned versions (Python 3.11)
 pip install -e ".[test]"            # add ".[embed]" for the embedding matcher
 python -m jsi.fetch                 # download public sources, compare SHA-256 with data/sources.json
 python -m jsi.pipeline --embed      # all outputs (about 6 min on CPU); without --embed: TF-IDF only
-python -m jsi.graph_eval            # only the role-skill graph outputs (about 90 s)
-pytest                              # unit tests; data tests run when data/raw exists
+python -m jsi.graph_eval            # only the role-skill graph outputs (a few minutes)
+python -m jsi.wages                 # only the pay regression, on the wage file in data/raw (prints JSON)
+pytest                              # unit tests; data tests run when data/raw holds the recorded files
 python tools/mutation_check.py      # can the tests fail? (see below)
 python tools/check_readme.py        # do README/brief numbers match outputs/?
 python tools/reproduce_ci.py        # regenerate what the fetched sources allow; diff against git
@@ -193,7 +207,12 @@ Parsed tables are cached in `data/interim/` under a key made from the SHA-256 of
 they are built from. After `python -m jsi.fetch --update` accepts a new release, the next run
 rebuilds them instead of reading the old cache.
 
-**Mutation check.** `tools/mutation_check.py` applies 39 plausible bugs to `src/jsi`, one at
+`jsi.fetch` currently exits 3, because the wage file changed (see [Limits](#limits)). The other
+eight files still matched their recorded hashes on 2026-12-24. With the new wage file,
+`jsi.pipeline` rewrites the pay block of `outputs/metrics*.json` with the 2025 estimates.
+`tools/reproduce_ci.py` leaves that part out and compares the rest.
+
+**Mutation check.** `tools/mutation_check.py` applies 43 plausible bugs to `src/jsi`, one at
 a time, and requires the unit tests to fail on each. Examples: ranking worst-first, dividing
 growth by the end value, a training window that leaks the first test quarter, and an interim
 cache that ignores the raw-file hash. A behaviour-preserving control mutant must *survive*,
@@ -221,12 +240,12 @@ from Singapore, and data.gov.sg sometimes rate-limits them (HTTP 429). So:
 |---|---|
 | Skills Framework coverage and sector skill profiles; MOM vacancy indicators and the vacancy-weighted skill index; the forecast backtest; the role–skill graph outputs (transitions, adjacency, communities, link prediction, track agreement) and the sample-size figures | Needs the SingStat files: TF-IDF matcher scores on Tests A and B, Claude-vs-SingStat agreement, the production mapping, the pay regression. Needs `--embed` (sentence-transformers): the embedding and hybrid matcher, including the headline top-1 and top-5 |
 
-The TF-IDF part was last re-run locally on 2026-11-08 from files whose SHA-256 matched
-`data/sources.json`, and `tools/reproduce_ci.py` reported its outputs identical to the
-committed ones. The embedding and hybrid outputs (`mapping_eval.json`, `role_to_ssoc.csv` and
+The TF-IDF part was last re-run locally on 2026-12-24 and gave the committed outputs. Its pay
+regression used a saved copy of the June 2024 wage file whose SHA-256 matches
+`data/sources.json`. The embedding and hybrid outputs (`mapping_eval.json`, `role_to_ssoc.csv` and
 the mapping block of `metrics.json`) come from the original local `--embed` run. If a
-publisher releases a new file (`jsi.fetch` exits 3), the data tests and the comparison are
-skipped with a warning, because outputs are then expected to change.
+publisher releases a new file (`jsi.fetch` exits 3), CI warns and leaves out only the data
+tests and outputs that need that file.
 
 ## Layout
 

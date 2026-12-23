@@ -1,9 +1,11 @@
 """Unit tests for the interim cache and the evaluation glue behind the headline metrics.
 
 Small hand-built inputs; no downloads."""
+import json
+
 import pandas as pd
 
-from jsi import evaluate_mapping, load
+from jsi import evaluate_mapping, fetch, load
 
 
 # ---------- interim cache ----------
@@ -35,6 +37,18 @@ def test_cache_key_depends_on_every_source(tmp_path):
     b.write_text("y\nz\n", encoding="utf-8")
     assert load.source_key((a, b)) != k
     assert load.source_key((a,)) != load.source_key((a, b))
+
+
+def test_only_the_recorded_release_counts_as_recorded(tmp_path, monkeypatch):
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    a.write_text("x\n", encoding="utf-8")
+    b.write_text("x\n", encoding="utf-8")
+    manifest = tmp_path / "sources.json"
+    manifest.write_text(json.dumps({"files": {"a.csv": {"sha256": fetch.sha256(a)}}}), encoding="utf-8")
+    monkeypatch.setattr(fetch, "MANIFEST", manifest)
+    assert fetch.is_recorded(a) and not fetch.is_recorded(b) and not fetch.is_recorded(tmp_path / "none.csv")
+    a.write_text("a newer release\n", encoding="utf-8")
+    assert not fetch.is_recorded(a)
 
 
 # ---------- evaluation glue ----------

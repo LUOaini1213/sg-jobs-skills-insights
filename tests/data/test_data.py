@@ -1,16 +1,17 @@
-"""Checks on the real public data. Skipped when data/raw/ has not been fetched
+"""Checks on the real public data. Skipped when data/raw/ does not hold the files recorded in data/sources.json
 (run `python -m jsi.fetch` first); the CI reproduce job runs them."""
 import json
 from pathlib import Path
 
 import pytest
 
-from jsi import evaluate_mapping, load, ssoc
+from jsi import evaluate_mapping, fetch, load, ssoc
 
 ROOT = Path(__file__).resolve().parents[2]
-pytestmark = pytest.mark.skipif(not load.SFW.exists(), reason="raw data not fetched")
-needs_ssoc = pytest.mark.skipif(not ssoc.DEFS.exists() or not ssoc.ALPHA.exists(),
-                                reason="SingStat SSOC files not available (not reachable from CI runners)")
+pytestmark = pytest.mark.skipif(not all(fetch.is_recorded(p) for p in (load.SFW, load.TSCMAP)),
+                                reason="Skills Framework files not fetched, or a newer release")
+needs_ssoc = pytest.mark.skipif(not all(fetch.is_recorded(p) for p in (ssoc.DEFS, ssoc.ALPHA)),
+                                reason="SingStat SSOC files not available (not reachable from CI runners), or a newer release")
 
 
 @needs_ssoc

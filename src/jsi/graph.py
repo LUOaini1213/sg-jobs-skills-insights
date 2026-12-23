@@ -50,6 +50,16 @@ def build(rs: pd.DataFrame) -> Bipartite:
     return Bipartite(roles, skills, B, L)
 
 
+def skill_set_groups(B: np.ndarray) -> np.ndarray:
+    """Group number per role; two roles share a number exactly when they require the same skills."""
+    return np.unique(B, axis=0, return_inverse=True)[1].ravel()
+
+
+def distinct_roles(B: np.ndarray) -> np.ndarray:
+    """Row numbers that keep the first role of every identical skill set, in row order."""
+    return np.sort(np.unique(skill_set_groups(B), return_index=True)[1])
+
+
 def shared(B: np.ndarray) -> np.ndarray:
     """shared[a, b] = number of columns set in both row a and row b (exact; float BLAS product of 0/1)."""
     F = B.astype(np.float64)

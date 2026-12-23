@@ -29,7 +29,7 @@ analysis, not an SSG/SWDA product. Reproduce it with `python -m jsi.pipeline --e
 5. **Emerging skills are not, on this evidence, a pay premium.** Roles with a 10 pp higher
    emerging-skill share are in occupations that pay +6.3% (95% CI 2.3 to 10.4) more before
    controls. Within the same SSOC sub-major group the gap is +1.7% (-0.6 to 4.0), which is
-   not significant. The raw gap mostly reflects *which* occupation groups use emerging skills.
+   not significant (June 2024 wages). The raw gap mostly reflects *which* occupation groups use emerging skills.
 
 ## What this suggests (for discussion, not recommendation)
 

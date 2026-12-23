@@ -1,0 +1,55 @@
+{
+  "wage_file_year": 2025,
+  "wage_file_sha256": "a347f55b800201374edf0ca06d40eaafd723b32d37ac5ef79541a724ad2a911e",
+  "wage_titles": 523,
+  "wage_titles_matching_ssoc2020": 386,
+  "n_roles": 767,
+  "n_occupations": 192,
+  "models": {
+    "raw": {
+      "formula": "log_wage ~ emerging_share",
+      "coef": 0.5744,
+      "ci95": [
+        0.0924,
+        1.0565
+      ],
+      "pct_wage_per_10pp": 5.91,
+      "pct_ci95_per_10pp": [
+        0.93,
+        11.14
+      ],
+      "p_value": 0.0195129,
+      "r2": 0.013
+    },
+    "plus_controls": {
+      "formula": "log_wage ~ emerging_share + np.log(n_skills) + max_level + C(sector)",
+      "coef": 0.0121,
+      "ci95": [
+        -0.4062,
+        0.4305
+      ],
+      "pct_wage_per_10pp": 0.12,
+      "pct_ci95_per_10pp": [
+        -3.98,
+        4.4
+      ],
+      "p_value": 0.954757,
+      "r2": 0.632
+    },
+    "within_submajor": {
+      "formula": "log_wage ~ emerging_share + np.log(n_skills) + max_level + C(sector) + C(submajor)",
+      "coef": -0.0319,
+      "ci95": [
+        -0.3254,
+        0.2616
+      ],
+      "pct_wage_per_10pp": -0.32,
+      "pct_ci95_per_10pp": [
+        -3.2,
+        2.65
+      ],
+      "p_value": 0.831233,
+      "r2": 0.88
+    }
+  }
+}

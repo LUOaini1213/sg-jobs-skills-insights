@@ -85,6 +85,21 @@ def test_graph_numbers_are_checked():
     assert len(errs) == 1 and "g_lp_diff" in errs[0]
 
 
+def test_shares_are_rounded_once_from_the_count():
+    assert check_readme.share(0.9165, 1917) == "91.7%"      # 1757 of 1917 = 91.654%, stored as 0.9165
+    assert check_readme.share(0.4365, 197) == "43.7%"       # 86 of 197 = 43.655%
+    assert check_readme.share(0.9051, 1917) == "90.5%"
+
+
+def test_new_wage_file_numbers_are_checked():
+    w = json.loads((ROOT / "outputs" / "wages_june2025_release.json").read_text(encoding="utf-8"))
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert check_readme.check(text, {}, {}, "README", items=check_readme.new_wage_claims(w)) == []
+    w["models"]["within_submajor"]["coef"] *= -1            # a sign that flips is caught
+    errs = check_readme.check(text, {}, {}, "README", items=check_readme.new_wage_claims(w))
+    assert len(errs) == 1 and "w25_gaps" in errs[0]
+
+
 def test_experiment_design_numbers_are_checked():
     _, pw = _graph_inputs()
     text = (ROOT / "docs" / "experiment_design.md").read_text(encoding="utf-8")

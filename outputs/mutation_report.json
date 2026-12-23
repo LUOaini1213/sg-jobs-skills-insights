@@ -146,6 +146,22 @@
       "killed": true
     },
     {
+      "mutant": "graph: one role kept per skill count, not per skill set",
+      "killed": true
+    },
+    {
+      "mutant": "graph_eval: pooled difference uses the first split only",
+      "killed": true
+    },
+    {
+      "mutant": "graph_eval: threshold sensitivity ignores the threshold",
+      "killed": true
+    },
+    {
+      "mutant": "fetch: any file that exists counts as the recorded release",
+      "killed": true
+    },
+    {
       "mutant": "power: one-sided critical value",
       "killed": true
     },
@@ -159,6 +175,6 @@
     }
   ],
   "control_survived": true,
-  "killed": 39,
-  "total": 39
+  "killed": 43,
+  "total": 43
 }
