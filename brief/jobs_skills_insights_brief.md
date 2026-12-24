@@ -2,8 +2,8 @@
 
 *Audience: a sector agency or workforce-development partner. The brief is built only from public
 data: the Skills Framework (Q3 2026) and the SSG Unique Skills / Emerging flags, SSOC 2020, and
-MOM vacancy and wage tables up to 2025 (quarterly to 2026-Q2). It is an independent portfolio
-analysis, not an SSG/SWDA product. Reproduce it with `python -m jsi.pipeline --embed`.*
+MOM vacancy tables up to 2025 (quarterly to 2026-Q2) and June 2024 wages. It is an independent
+portfolio analysis, not an SSG/SWDA product. Reproduce it with `python -m jsi.pipeline --embed`.*
 
 ## Key points
 
@@ -29,7 +29,8 @@ analysis, not an SSG/SWDA product. Reproduce it with `python -m jsi.pipeline --e
 5. **Emerging skills are not, on this evidence, a pay premium.** Roles with a 10 pp higher
    emerging-skill share are in occupations that pay +6.3% (95% CI 2.3 to 10.4) more before
    controls. Within the same SSOC sub-major group the gap is +1.7% (-0.6 to 4.0), which is
-   not significant. The raw gap mostly reflects *which* occupation groups use emerging skills.
+   not significant (June 2024 wages). The raw gap mostly reflects *which* occupation groups use
+   emerging skills.
 
 ## What this suggests (for discussion, not recommendation)
 

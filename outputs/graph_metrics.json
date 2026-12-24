@@ -9,6 +9,8 @@
     "median_roles_per_skill": 8.0,
     "max_roles_per_skill": 1075,
     "skills_in_one_role_only": 38,
+    "roles_with_an_identical_skill_set": 576,
+    "distinct_skill_sets": 1583,
     "roles_in_framework_without_skills": 29
   },
   "transitions": {
@@ -16,6 +18,7 @@
     "roles_with_a_reachable_role": 1925,
     "roles_without": 23,
     "top1_zero_additional_skills": 1134,
+    "top1_zero_additional_but_a_higher_level": 244,
     "top1_median_additional_skills": 0.0,
     "top1_same_sector_share": 0.9699,
     "top1_cross_sector": 58,
@@ -204,6 +207,11 @@
       0.0096
     ],
     "model_beats_baseline_in_splits": 5,
+    "model_minus_baseline_all_splits": 0.0046,
+    "model_minus_baseline_all_splits_ci95": [
+      0.0021,
+      0.007
+    ],
     "verdict": "no clear difference",
     "off_track_edges": {
       "n": 197,
@@ -216,6 +224,31 @@
         "random_walk_rp3": 0.3604,
         "svd": 0.3807
       }
+    }
+  },
+  "link_prediction_distinct_skill_sets": {
+    "roles": 1583,
+    "held_out_edges": 3669,
+    "best_baseline": "jaccard_knn",
+    "best_model": "idf_projection_knn",
+    "model_minus_baseline_hits_at_10": 0.0038,
+    "model_minus_baseline_ci95": [
+      -0.0021,
+      0.0107
+    ],
+    "model_beats_baseline_in_splits": 4,
+    "model_minus_baseline_all_splits": 0.0025,
+    "model_minus_baseline_all_splits_ci95": [
+      -0.0003,
+      0.0052
+    ],
+    "hits_at_10": {
+      "popularity": 0.1567,
+      "sector_popularity": 0.5451,
+      "jaccard_knn": 0.8746,
+      "idf_projection_knn": 0.8784,
+      "random_walk_rp3": 0.7762,
+      "svd": 0.6795
     }
   },
   "track_agreement": {
@@ -250,5 +283,25 @@
         "any_same_track_in_top3": 0.0323
       }
     }
-  }
+  },
+  "min_held_sensitivity": [
+    {
+      "min_share_of_target_held": 0.4,
+      "roles_with_a_reachable_role": 1940,
+      "top1_cross_sector": 77,
+      "top1_same_track": 0.8404
+    },
+    {
+      "min_share_of_target_held": 0.5,
+      "roles_with_a_reachable_role": 1925,
+      "top1_cross_sector": 58,
+      "top1_same_track": 0.8435
+    },
+    {
+      "min_share_of_target_held": 0.6,
+      "roles_with_a_reachable_role": 1890,
+      "top1_cross_sector": 9,
+      "top1_same_track": 0.8545
+    }
+  ]
 }

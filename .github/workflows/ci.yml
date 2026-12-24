@@ -30,8 +30,8 @@ jobs:
 
   reproduce:
     # Download the public sources and re-run the TF-IDF pipeline. If a publisher has released
-    # a new file (hash differs from data/sources.json) the data tests and the comparison are
-    # skipped with a warning, because the committed counts and outputs are expected to change.
+    # a new file (hash differs from data/sources.json), CI warns and leaves out only the data
+    # tests and outputs that need that file; the rest is still compared.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,12 +46,15 @@ jobs:
           python -m jsi.fetch --allow-unavailable
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          if [ "$code" = "3" ]; then echo "::warning::A source file changed since data/sources.json; skipping output comparison"; exit 0; fi
+          if [ "$code" = "3" ]; then echo "::warning::A source file changed since data/sources.json; outputs that need it are not compared"; exit 0; fi
           if [ "$code" = "4" ]; then echo "::notice::Some government sources are unreachable from this runner; only outputs that depend on reachable sources are reproduced"; exit 0; fi
           exit $code
       - name: Data tests
-        if: steps.fetch.outputs.code != '3'
         run: pytest -q -rs tests/data
       - name: Re-run what the reachable sources allow and compare with committed outputs
-        if: steps.fetch.outputs.code != '3'
-        run: python tools/reproduce_ci.py
+        run: |
+          set +e
+          python tools/reproduce_ci.py
+          code=$?
+          if [ "$code" = "3" ]; then echo "::warning::The Skills Framework files are a newer release; nothing was compared"; exit 0; fi
+          exit $code

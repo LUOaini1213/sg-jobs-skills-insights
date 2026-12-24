@@ -225,6 +225,12 @@ def link_prediction(g: graph.Bipartite, n_splits: int = N_SPLITS, seed: int = gr
     res["model_minus_baseline_hits_at_10"] = round(float(ha.mean() - hb.mean()), 4)
     res["model_minus_baseline_ci95"] = [round(lo, 4), round(hi, 4)]
     res["model_beats_baseline_in_splits"] = int(sum(d > 0 for d in diffs))
+    # all splits together; a role keeps one number across splits, so it is resampled as a whole
+    pool = lambda m, col: np.concatenate([r[m]["ranks"][col].to_numpy() for r in runs])  # noqa: E731
+    pa, pb = pool(bm, "rank") <= TOP, pool(bb, "rank") <= TOP
+    plo, phi = cluster_bootstrap(pa, pool(bm, "role"), pb)
+    res["model_minus_baseline_all_splits"] = round(float(pa.mean() - pb.mean()), 4)
+    res["model_minus_baseline_all_splits_ci95"] = [round(plo, 4), round(phi, 4)]
     res["verdict"] = ("model better" if lo > 0 else "baseline better" if hi < 0 else "no clear difference")
     if peer is not None:
         fit = g.B - split_edges(g.B, (0.1, 0.1), seed)[2]
@@ -235,6 +241,22 @@ def link_prediction(g: graph.Bipartite, n_splits: int = N_SPLITS, seed: int = gr
             "hits_at_10": {m: round(float((first[m]["ranks"]["rank"] <= TOP).to_numpy()[off].mean()), 4) for m in methods},
         }
     return res
+
+
+def link_prediction_distinct(g: graph.Bipartite, **kw) -> dict:
+    """The same protocol after keeping one role per identical skill set.
+
+    The framework gives many roles exactly the same skills (for instance one title per business
+    line). A hidden requirement of such a role is still listed under its twin, so the full
+    graph makes the test easier than it would be for a role that is not a copy.
+    """
+    keep = graph.distinct_roles(g.B)
+    lp = link_prediction(graph.Bipartite(g.roles.iloc[keep].reset_index(drop=True), g.skills, g.B[keep], g.level[keep]), **kw)
+    keys = ("held_out_edges", "best_baseline", "best_model", "model_minus_baseline_hits_at_10",
+            "model_minus_baseline_ci95", "model_beats_baseline_in_splits", "model_minus_baseline_all_splits",
+            "model_minus_baseline_all_splits_ci95")
+    return {"roles": int(len(keep)), **{k: lp[k] for k in keys},
+            "hits_at_10": {m: d["hits_at_10"] for m, d in lp["methods"].items()}}
 
 
 # ---------- career tracks ----------
@@ -303,6 +325,23 @@ def track_agreement(g: graph.Bipartite, tracks: dict, k: int = 3) -> dict:
     return out
 
 
+def min_held_sensitivity(g: graph.Bipartite, tracks: dict, values: tuple = (0.4, 0.5, 0.6)) -> list:
+    """What the closest role looks like when the "holds at least half" rule is moved."""
+    peer = same_track_matrix(g, tracks)
+    has = peer.any(axis=1)
+    sec = g.roles["sector"].to_numpy()
+    rows = []
+    for v in values:
+        top = graph.transition_order(g.B, 1, v)[:, 0]
+        src = np.flatnonzero(top >= 0)
+        same = np.zeros(len(top), dtype=bool)
+        same[src] = peer[src, top[src]]
+        rows.append({"min_share_of_target_held": v, "roles_with_a_reachable_role": int(len(src)),
+                     "top1_cross_sector": int((sec[src] != sec[top[src]]).sum()),
+                     "top1_same_track": round(float(same[has].mean()), 4)})
+    return rows
+
+
 # ---------- communities against sectors ----------
 def community_agreement(g: graph.Bipartite, n_seeds: int = 10, seed: int = graph.SEED) -> tuple:
     from sklearn.metrics import adjusted_mutual_info_score, adjusted_rand_score
@@ -350,6 +389,8 @@ def transition_summary(tr: pd.DataFrame, n_roles: int) -> dict:
         "roles_with_a_reachable_role": int(len(first)),
         "roles_without": int(n_roles - len(first)),
         "top1_zero_additional_skills": int((first["additional_skills"] == 0).sum()),
+        "top1_zero_additional_but_a_higher_level": int(
+            ((first["additional_skills"] == 0) & (first["shared_at_higher_level"] > 0)).sum()),
         "top1_median_additional_skills": float(first["additional_skills"].median()),
         "top1_same_sector_share": round(float(first["same_sector"].mean()), 4),
         "top1_cross_sector": int((~first["same_sector"]).sum()),
@@ -365,6 +406,7 @@ def run(write: bool = True) -> dict:
     g = graph.build(rs)
     tracks = track_sets(roles)
     deg_r, deg_s = g.B.sum(axis=1), g.B.sum(axis=0)
+    twins = np.bincount(graph.skill_set_groups(g.B))
 
     tr = graph.transitions(g, 3, tracks)
     adj = graph.skill_adjacency(g, 3)
@@ -380,13 +422,17 @@ def run(write: bool = True) -> dict:
             "median_skills_per_role": float(np.median(deg_r)), "max_skills_per_role": int(deg_r.max()),
             "median_roles_per_skill": float(np.median(deg_s)), "max_roles_per_skill": int(deg_s.max()),
             "skills_in_one_role_only": int((deg_s == 1).sum()),
+            "roles_with_an_identical_skill_set": int(twins[twins > 1].sum()),
+            "distinct_skill_sets": int(len(twins)),
             "roles_in_framework_without_skills": int(len(roles) - g.B.shape[0]),
         },
         "transitions": transition_summary(tr, g.B.shape[0]),
         "skill_adjacency": {"skills_listed": int(adj["skill"].nunique()), "min_roles": 5, "pairs": int(len(adj))},
         "communities": comm,
         "link_prediction": lp,
+        "link_prediction_distinct_skill_sets": link_prediction_distinct(g),
         "track_agreement": track_agreement(g, tracks),
+        "min_held_sensitivity": min_held_sensitivity(g, tracks),
     }
     if write:
         OUT.mkdir(exist_ok=True)

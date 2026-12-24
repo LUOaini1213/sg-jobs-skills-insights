@@ -5,14 +5,18 @@ used here, to keep mapping error out of the estimate). Outcome: log median gross
 of that SSOC occupation (MOM Occupational Wages, June 2024, residents, full-time).
 Several roles share one occupation wage, so standard errors are clustered by SSOC code.
 This is an association across occupations, not a causal skill premium.
+
+    python -m jsi.wages     # only this regression, on the wage file now in data/raw (prints JSON)
 """
 from __future__ import annotations
+
+import json
 
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
-from . import load, ssoc
+from . import fetch, load, ssoc
 
 
 def role_table() -> pd.DataFrame:
@@ -64,3 +68,16 @@ def run() -> dict:
             "r2": round(float(m.rsquared), 3),
         }
     return out
+
+
+def main() -> int:
+    """Print the regression for whichever wage file is in data/raw, with that file's year and hash."""
+    w = load.wages()
+    res = {"wage_file_year": int(pd.read_csv(load.WAGES)["year"].iloc[0]), "wage_file_sha256": fetch.sha256(load.WAGES),
+           "wage_titles": int(len(w)), "wage_titles_matching_ssoc2020": int(ssoc.wage_codes()["code"].notna().sum()), **run()}
+    print(json.dumps(res, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
